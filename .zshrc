@@ -1,19 +1,20 @@
-# oh my zsh
-export ZSH="/Users/robert/.oh-my-zsh"
-plugins=(git)
-source $ZSH/oh-my-zsh.sh
+# Enable prompt command substitution
+setopt PROMPT_SUBST
 
-RP_DIR_COLOR="%{$fg[cyan]%}"
-RP_GIT_BRANCH_COLOR="%{$fg[green]%}"
-RP_GIT_CLEAN_COLOR="%{$fg[green]%}"
-RP_GIT_DIRTY_COLOR="%{$fg[red]%}"
+# Function to inspect git repo state and set a status icon
+git_prompt_icon() {
+  # Exit silently if not inside a git work tree
+  git rev-parse --is-inside-work-tree &>/dev/null || return
 
-ZSH_THEME_GIT_PROMPT_PREFIX="$RP_BRACKET_COLOR:$RP_GIT_BRANCH_COLOR"
-ZSH_THEME_GIT_PROMPT_SUFFIX=""
-ZSH_THEME_GIT_PROMPT_CLEAN=" $RP_GIT_CLEAN_COLOR✓"
-ZSH_THEME_GIT_PROMPT_DIRTY=" $RP_GIT_DIRTY_COLOR✗"
+  # Check for uncommitted, staged, or untracked changes
+  if [[ -n $(git status --porcelain 2>/dev/null) ]]; then
+    echo " %F{yellow}●%f" # Dirty repo (uncommitted/untracked changes)
+  else
+    echo " %F{green}✔%f"  # Clean repo
+  fi
+}
 
-PROMPT="[%T] $RP_DIR_COLOR%~\$(git_prompt_info) $%{$reset_color%} "
+PROMPT='%F{244}[%*]%f %F{cyan}%~%f$(git_prompt_icon) %# '
 
 # asdf
 . $HOME/.asdf/asdf.sh
